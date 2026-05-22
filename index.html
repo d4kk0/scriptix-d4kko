@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080910">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="d4kko x scriptix">
+<link rel="manifest" href="manifest.json">
+<title>d4kko x scriptix</title>
+<link href="https://fonts.googleapis.com/css2?family=David+Libre:wght@400;500;700&family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="orb1"></div><div class="orb2"></div>
+
+<div class="install-banner" id="install-banner">
+  <span style="font-size:1.3rem">📲</span>
+  <div class="install-text"><strong>Install as app</strong> — add this to your home screen or desktop so you can open it like a real app, no browser needed.</div>
+  <button class="tb-btn" onclick="installApp()">Install</button>
+  <button class="tb-btn" onclick="document.getElementById('install-banner').classList.remove('show')" style="padding:0.4rem 0.6rem">✕</button>
+</div>
+
+<div id="lock-screen">
+  <div style="position:relative;z-index:1;text-align:center">
+    <div class="lock-logo"><span class="ln1">d4kko</span><span class="la">&</span><span class="ln2">scriptix</span></div>
+    <div class="lock-sub" style="margin-top:0.5rem">private workspace</div>
+    <div class="lock-buttons">
+      <button class="lock-btn d4" onclick="login('d4kko')">I am d4kko</button>
+      <button class="lock-btn sx" onclick="login('scriptix')">I am scriptix</button>
+    </div>
+    <div class="lock-hint" style="margin-top:1.5rem">Your data is saved locally on this device.<br>No accounts, no servers, just you two.</div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="user-pill" id="user-pill"><span class="user-dot"></span><span id="user-name-display"></span></div>
+      
+      <div class="focus-timer" id="focus-timer">
+        <span id="timer-display">25:00</span>
+        <button class="timer-btn" onclick="toggleTimer()" id="timer-toggle">▶</button>
+      </div>
+      <span class="topbar-title" id="topbar-page-title">dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <button class="tb-btn" id="add-project-btn" onclick="openAddModal()">+ add project</button>
+      <button class="tb-btn danger" onclick="logout()">log out</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <nav class="sidebar">
+      <div class="nav-section-label">navigate</div>
+      <div class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard')"><span class="nav-icon">📊</span> dashboard</div>
+      <div class="nav-item" id="nav-d4kko" onclick="showPage('d4kko')"><span class="nav-icon">🟣</span> d4kko<span class="nav-count" id="count-d4kko">0</span></div>
+      <div class="nav-item" id="nav-scriptix" onclick="showPage('scriptix')"><span class="nav-icon">🟢</span> scriptix<span class="nav-count" id="count-scriptix">0</span></div>
+      <div class="nav-item" id="nav-collab" onclick="showPage('collab')"><span class="nav-icon">⚡</span> collab<span class="nav-count" id="count-collab">0</span></div>
+      <div class="nav-item" id="nav-arcade" onclick="showPage('arcade')"><span class="nav-icon">🕹️</span> arcade</div>
+      <div class="nav-section-label" style="margin-top:0.5rem">shared</div>
+      <div class="nav-item" id="nav-notes" onclick="showPage('notes')"><span class="nav-icon">📝</span> notes</div>
+      <div class="nav-item" id="nav-vault" onclick="showPage('vault')"><span class="nav-icon">🗃️</span> dev vault</div>
+    </nav>
+
+    <div class="content">
+      <div class="page-view active" id="page-dashboard">
+        <div class="page-header">
+          <div class="page-title">hey, <span id="dash-greeting-name"></span> 👋</div>
+          <div class="page-subtitle" id="dash-subtitle">here is everything at a glance.</div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-card-num" id="stat-total" style="color:var(--t1)">0</div><div class="stat-card-lbl">total projects</div></div>
+          <div class="stat-card"><div class="stat-card-num" id="stat-active" style="color:var(--green)">0</div><div class="stat-card-lbl">in progress</div></div>
+          <div class="stat-card"><div class="stat-card-num" id="stat-done" style="color:var(--d4)">0</div><div class="stat-card-lbl">completed</div></div>
+          <div class="stat-card"><div class="stat-card-num" id="stat-collab" style="color:var(--sx)">0</div><div class="stat-card-lbl">collab</div></div>
+        </div>
+        <div class="dash-grid">
+          <div class="dash-card"><div class="dash-card-title">d4kko projects</div><div id="dash-d4kko-list"></div></div>
+          <div class="dash-card"><div class="dash-card-title">scriptix projects</div><div id="dash-sx-list"></div></div>
+        </div>
+        <div class="dash-card" style="margin-bottom:1rem"><div class="dash-card-title">recent activity</div><div id="dash-activity"></div></div>
+      </div>
+
+      <div class="page-view" id="page-d4kko">
+        <div class="page-header"><div class="page-title"><span class="accent-d4">d4kko</span></div><div class="page-subtitle">all of d4kko's personal projects.</div></div>
+        <div class="projects-grid" id="grid-d4kko"></div>
+      </div>
+
+      <div class="page-view" id="page-scriptix">
+        <div class="page-header"><div class="page-title"><span class="accent-sx">scriptix</span></div><div class="page-subtitle">all of scriptix's personal projects.</div></div>
+        <div class="projects-grid" id="grid-scriptix"></div>
+      </div>
+
+      <div class="page-view" id="page-collab">
+        <div class="page-header">
+          <div class="page-title"><span class="accent-d4">d4kko</span> <span style="color:var(--t3);font-weight:400">&</span> <span class="accent-sx">scriptix</span></div>
+          <div class="page-subtitle">projects you are building together.</div>
+        </div>
+        <div class="projects-grid" id="grid-collab"></div>
+      </div>
+
+      <div class="page-view" id="page-arcade">
+        <div class="page-header">
+          <div class="page-title">dev arcade</div>
+          <div class="page-subtitle">take a break, smash some bugs, and earn XP.</div>
+        </div>
+        
+        <div class="arcade-controls" style="margin-bottom: 1.5rem;">
+          <button class="tb-btn" onclick="startBugSmasher()">Start Bug Smasher (15s)</button>
+          <span style="margin-left: 1rem; font-family: 'DM Mono', monospace; font-size: 1.2rem;">Score: <span id="arcade-score" style="color: var(--green); font-weight: bold;">0</span></span>
+        </div>
+        
+        <div class="arcade-board" id="arcade-board">
+          <div class="empty-state" style="height: 100%; border: none;">
+            <span class="empty-icon">🎮</span>
+            <div class="empty-text">Click Start to play.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-view" id="page-notes">
+        <div class="page-header"><div class="page-title">shared notes</div><div class="page-subtitle">leave messages, ideas or updates for each other.</div></div>
+        <div class="add-note-form" style="margin-bottom:1.25rem">
+          <div class="form-label">write a note</div>
+          <textarea class="form-textarea" id="new-note-text" placeholder="Type something here..."></textarea>
+          <div class="add-note-row"><button class="tb-btn" onclick="postNote()" style="flex:none;margin-top:0.5rem">post note</button></div>
+        </div>
+        <div class="notes-area" id="notes-list"></div>
+      </div>
+
+      <div class="page-view" id="page-vault">
+        <div class="page-header">
+          <div class="page-title">dev vault</div>
+          <div class="page-subtitle">save your W3Schools links, tutorials, and docs here so you never lose them.</div>
+        </div>
+        
+        <div class="add-note-form" style="margin-bottom:1.5rem">
+          <div class="form-label">add a new resource</div>
+          <input class="form-input" id="vault-title" placeholder="Title (e.g., HTML Cheat Sheet)" style="margin-bottom:0.5rem;"/>
+          <input class="form-input" id="vault-url" placeholder="Paste link (https://)" style="margin-bottom:0.5rem;"/>
+          <button class="tb-btn" onclick="saveVaultLink()">save to vault</button>
+        </div>
+        
+        <div class="projects-grid" id="vault-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">add project</div>
+    <div class="modal-sub" id="modal-sub">fill in the details and hit save.</div>
+    <div class="form-row"><label class="form-label">project name</label><input class="form-input" id="f-name" placeholder="e.g. my portfolio site"/></div>
+    <div class="form-row"><label class="form-label">what is it about</label><textarea class="form-textarea" id="f-desc" placeholder="a short description of what you are building..."></textarea></div>
+    
+    <div class="form-row" id="form-row-check">
+      <label class="form-label">starting checklist (comma separated)</label>
+      <input class="form-input" id="f-check" placeholder="e.g. setup repo, design ui, test features"/>
+    </div>
+    <div class="form-row" id="form-row-note">
+      <label class="form-label">initial project note</label>
+      <textarea class="form-textarea" id="f-note" placeholder="Drop any starting thoughts or links here..."></textarea>
+    </div>
+
+    <div class="form-row"><label class="form-label">owner</label>
+      <select class="form-select" id="f-owner">
+        <option value="d4kko">d4kko</option>
+        <option value="scriptix">scriptix</option>
+        <option value="collab">collab (both of us)</option>
+      </select>
+    </div>
+    <div class="form-row"><label class="form-label">status</label>
+      <select class="form-select" id="f-status">
+        <option value="planning">planning</option>
+        <option value="active">in progress</option>
+        <option value="paused">paused</option>
+        <option value="done">done</option>
+      </select>
+    </div>
+    <div class="form-row"><label class="form-label">progress</label>
+      <div class="form-range-row">
+        <input type="range" min="0" max="100" value="0" class="form-range" id="f-progress" oninput="document.getElementById('f-progress-val').textContent=this.value+'%'">
+        <span class="form-range-val" id="f-progress-val">0%</span>
+      </div>
+    </div>
+    <div class="form-row"><label class="form-label">tech tags (comma separated)</label><input class="form-input" id="f-tags" placeholder="e.g. html, css, lua"/></div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeModal()">cancel</button>
+      <button class="modal-btn save" id="modal-save-btn" onclick="saveProject()">save project</button>
+    </div>
+  </div>
+</div>
+
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetail()"></div>
+<div class="detail-panel" id="detail-panel">
+  <div class="detail-header">
+    <div class="detail-header-left">
+      <div class="detail-title" id="dp-title"></div>
+      <div class="detail-meta" id="dp-meta"></div>
+    </div>
+    <button class="detail-close" onclick="closeDetail()">✕</button>
+  </div>
+  <div class="detail-body">
+
+    <div class="detail-section">
+      <div class="detail-section-title">progress <span></span></div>
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem">
+        <input type="range" min="0" max="100" class="form-range" id="dp-progress-range" style="flex:1" oninput="updateDetailProgress(this.value)">
+        <span class="form-range-val" id="dp-progress-val" style="font-family:'DM Mono',monospace;font-size:0.78rem;font-weight:700;min-width:36px;text-align:right">0%</span>
+      </div>
+      <div style="height:5px;background:var(--b2);border-radius:999px;overflow:hidden">
+        <div id="dp-progress-bar" style="height:100%;border-radius:999px;transition:width 0.3s"></div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">checklist <span></span></div>
+      <div id="dp-checklist-summary" style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--t3);margin-bottom:0.75rem"></div>
+      <div class="checklist-items" id="dp-checklist"></div>
+      <div class="add-check-row">
+        <input class="form-input" id="new-check-input" placeholder="add a task..." onkeydown="if(event.key==='Enter')addCheckItem()"/>
+        <button class="tb-btn" onclick="addCheckItem()">add</button>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">project notes <span></span></div>
+      <div class="proj-note-items" id="dp-notes"></div>
+      <div class="add-proj-note-row">
+        <textarea class="form-textarea" id="new-proj-note" placeholder="write a note about this project..."></textarea>
+        <button class="tb-btn" onclick="addProjNote()">post</button>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">actions <span></span></div>
+      <div style="display:flex;gap:0.65rem">
+        <button class="tb-btn" style="flex:1" onclick="openEditFromDetail()">edit project info</button>
+        <button class="tb-btn danger" style="flex:1" onclick="deleteFromDetail()">delete project</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+  <div class="omni-overlay" id="omni-overlay" onclick="closeOmni()">
+    <div class="omni-palette" onclick="event.stopPropagation()">
+      <input type="text" id="omni-input" placeholder="Search projects or notes... (Press Esc to close)" onkeyup="runOmniSearch()">
+      <div class="omni-results" id="omni-results"></div>
+    </div>
+  </div>
+
+<script src="script.js"></script>
+</body>
+</html>
